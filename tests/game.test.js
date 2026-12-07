@@ -26,7 +26,7 @@ test('supports en passant', () => {
 });
 
 test('supports promotion', () => {
-  const game = new Chess('8/P7/8/8/8/8/7k/7K w - - 0 1');
+  const game = new Chess('7k/P7/8/8/8/8/8/7K w - - 0 1');
   const promoted = game.move({ from: 'a7', to: 'a8', promotion: 'q' });
   assert.equal(promoted.promotion, 'q');
   assert.equal(game.get('a8').type, 'q');
