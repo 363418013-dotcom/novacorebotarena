@@ -38,7 +38,7 @@ details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.hint{
  <h2 class="subhead">Choose your rival</h2>
  <div class="bot-card"><div class="avatar">🤖</div><div><strong id="botName">Oscar Jr.</strong><small id="botDesc">Beginner · cheeky and confident</small></div></div>
  <label for="bot">Bot opponent</label><select id="bot">
-  <option value="oscar">Oscar Jr. — Beginner</option><option value="byte">Byte — Beginner</option><option value="sir">Sir Blunders — Beginner</option><option value="prof">Professor Check — Intermediate</option>
+  <option value="oscar">Oscar Jr. — Beginner</option><option value="byte">Byte — Beginner</option><option value="sir">Sir Blunders — Beginner</option><option value="prof">Professor Check — Intermediate</option><option value="custom">Your custom bot</option>
  </select>
  <p class="hint" id="botLine">“That move looked suspicious. My turn!”</p>
  <div class="actions"><button id="botMove2">Let the bot play</button></div>
@@ -69,7 +69,7 @@ const bots={
  prof:{name:'Professor Check',avatar:'🧠',level:'intermediate',desc:'Intermediate · calm and strategic',line:'“Let us examine the position.”'}
 };
 let game=new Chess(),selected=null,legal=[],lastMove=null,custom=null,busy=false;
-function activeBot(){return custom||bots[$('bot').value]}
+function activeBot(){return $('bot').value==='custom'&&custom?custom:bots[$('bot').value]||bots.oscar}
 function setBotCard(){const b=activeBot();$('botName').textContent=b.name;$('botDesc').textContent=b.desc||b.level+' · custom opponent';$('botLine').textContent=b.line||'“I have a plan. It might even work.”';document.querySelector('.avatar').textContent=b.avatar}
 function squareName(r,c){return 'abcdefgh'[c]+(8-r)}
 function render(){
@@ -106,15 +106,15 @@ function botMove(){
 $('botMove').addEventListener('click',botMove);$('botMove2').addEventListener('click',botMove);
 $('undo').addEventListener('click',()=>{if(!game.history().length)return;game.undo();if(game.turn()==='b'&&game.history().length)game.undo();lastMove=null;selected=null;legal=[];render()});
 $('restart').addEventListener('click',()=>{game.reset();lastMove=null;selected=null;legal=[];render()});
-$('bot').addEventListener('change',()=>{custom=null;setBotCard()});
+$('bot').addEventListener('change',setBotCard);
 $('createBot').addEventListener('click',()=>{
  const name=$('customName').value.trim();if(!name){$('customNotice').textContent='Give your bot a name first.';return}
  const style=$('customStyle').value;const lines={friendly:'“Good luck! Let’s have a great game.”',cheeky:'“Bold move. Let’s see how that works out.”',dramatic:'“The board trembles before my strategy!”',quiet:'“…”'};
  custom={name,avatar:$('customAvatar').value,level:$('customLevel').value,desc:$('customLevel').value+' · custom personality',line:lines[style]};
  try{localStorage.setItem('novaCoreCustomBot',JSON.stringify(custom))}catch(e){}
- setBotCard();$('customNotice').textContent=name+' is ready to play.'; 
+ $('bot').value='custom';setBotCard();$('customNotice').textContent=name+' is ready to play.'; 
 });
-try{const saved=localStorage.getItem('novaCoreCustomBot');if(saved){const parsed=JSON.parse(saved);if(parsed&&typeof parsed.name==='string'&&parsed.name.trim())custom=parsed}}catch(e){custom=null}
+try{const saved=localStorage.getItem('novaCoreCustomBot');if(saved){const parsed=JSON.parse(saved);if(parsed&&typeof parsed.name==='string'&&parsed.name.trim()&&typeof parsed.avatar==='string'&&['beginner','intermediate'].includes(parsed.level)){custom=parsed;$('bot').value='custom'}}}catch(e){custom=null}
 setBotCard();render();
 </script>
 </body></html>
