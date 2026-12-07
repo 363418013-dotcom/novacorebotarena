@@ -1,0 +1,8 @@
+{
+  "name": "nova-core-bot-arena",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "chess.js": "1.4.0" }
+}
