@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Nova Core Bot Arena</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e31;--line:#293750;--cyan:#65e7ef;--gold:#f5c96a;--text:#edf4ff;--muted:#9aabc4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#1b3150 0,transparent 38%),var(--bg);color:var(--text);font:16px system-ui,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 16px;text-align:center;border-bottom:1px solid var(--line)}header small{color:var(--cyan);letter-spacing:.22em;font-weight:800}h1{margin:6px 0;font-size:clamp(1.7rem,5vw,2.8rem);letter-spacing:.04em}header p{margin:0;color:var(--muted)}
+main{max-width:1100px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:minmax(280px,620px) minmax(250px,1fr);gap:20px}
+.panel{background:linear-gradient(145deg,#18243a,#111a2b);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 14px 40px #0004}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:5px solid #26364d;border-radius:8px;overflow:hidden}
+.square{border:0;display:grid;place-items:center;position:relative;cursor:pointer;padding:0;font-size:clamp(1.65rem,5vw,3.4rem);line-height:1}
+.light{background:#d9e3e8;color:#162336}.dark{background:#54728a;color:#f8fbff}
+.square.selected{box-shadow:inset 0 0 0 5px #65e7ef}.square.last{background-image:linear-gradient(#f4d46b66,#f4d46b66)}.square.legal:after{content:"";width:23%;height:23%;border-radius:50%;background:#12283a66;position:absolute}.square.capture:after{width:78%;height:78%;background:transparent;border:4px solid #e7bb5a;border-radius:50%}
+.square:focus-visible{outline:4px solid var(--cyan);outline-offset:-4px;z-index:2}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.status{color:var(--cyan);font-weight:700;min-height:1.5em}
+button,select,input{font:inherit}button,.control{border:1px solid #3b506d;background:#22334d;color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer}button:hover{border-color:var(--cyan)}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.primary{background:#11616b;border-color:#2b9da6}.subhead{font-size:1.1rem;margin:0 0 12px}.muted{color:var(--muted)}label{display:block;font-size:.88rem;color:var(--muted);margin:10px 0 5px}select,input{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line);background:#0d1728;color:var(--text)}
+.moves{max-height:190px;overflow:auto;background:#0c1525;border:1px solid var(--line);border-radius:10px;padding:10px;font-variant-numeric:tabular-nums}.move-row{display:grid;grid-template-columns:34px 1fr 1fr;gap:8px;padding:3px 0}.bot-card{display:flex;align-items:center;gap:12px;padding:12px;background:#0e192a;border:1px solid var(--line);border-radius:12px;margin:10px 0}.avatar{width:42px;height:42px;border-radius:12px;background:#263b56;display:grid;place-items:center;font-size:1.5rem}.bot-card strong{display:block}.bot-card small{color:var(--muted)}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.hint{font-size:.85rem;color:var(--muted);line-height:1.5}.footer{text-align:center;color:var(--muted);padding:0 16px 28px;font-size:.85rem}
+@media(max-width:760px){main{grid-template-columns:1fr;margin:14px auto}.panel{padding:12px}.board{border-width:3px}.side{display:grid;grid-template-columns:1fr;gap:14px}}
+</style>
+</head>
+<body>
+<header><small>NOVA CORE STUDIOS PRESENTS</small><h1>BOT ARENA</h1><p>Pick a rival. Make your move. Own the board.</p></header>
+<main>
+<section class="panel">
+ <div class="topline"><strong>White to move</strong><span class="status" id="status" aria-live="polite">Loading chess rules…</span></div>
+ <div class="board" id="board" role="group" aria-label="Chess board"></div>
+ <div class="actions"><button class="primary" id="botMove">Bot's move</button><button id="undo">Undo turn</button><button id="restart">New game</button></div>
+ <p class="hint">You play White. Tap a piece, then tap a highlighted square. The game only accepts legal chess moves.</p>
+</section>
+<aside class="side">
+<section class="panel">
+ <h2 class="subhead">Choose your rival</h2>
+ <div class="bot-card"><div class="avatar">🤖</div><div><strong id="botName">Oscar Jr.</strong><small id="botDesc">Beginner · cheeky and confident</small></div></div>
+ <label for="bot">Bot opponent</label><select id="bot">
+  <option value="oscar">Oscar Jr. — Beginner</option><option value="byte">Byte — Beginner</option><option value="sir">Sir Blunders — Beginner</option><option value="prof">Professor Check — Intermediate</option>
+ </select>
+ <p class="hint" id="botLine">“That move looked suspicious. My turn!”</p>
+ <div class="actions"><button id="botMove2">Let the bot play</button></div>
+</section>
+<section class="panel">
+ <h2 class="subhead">Move history</h2><div class="moves" id="moves" aria-live="polite">No moves yet.</div>
+</section>
+<section class="panel">
+ <h2 class="subhead">Build your own bot</h2>
+ <label for="customName">Bot name</label><input id="customName" maxlength="18" placeholder="e.g. Neon Knight">
+ <label for="customAvatar">Avatar</label><select id="customAvatar"><option>🦊</option><option>🤖</option><option>🐼</option><option>🐸</option><option>🐉</option><option>👾</option></select>
+ <label for="customLevel">Difficulty</label><select id="customLevel"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option></select>
+ <label for="customStyle">Personality</label><select id="customStyle"><option value="friendly">Friendly</option><option value="cheeky">Cheeky</option><option value="dramatic">Dramatic</option><option value="quiet">Quiet</option></select>
+ <div class="actions"><button class="primary" id="createBot">Create custom bot</button></div>
+ <p class="hint" id="customNotice">Your custom bot is saved in this browser.</p>
+</section>
+</aside>
+</main>
+<div class="footer">Nova Core Studios · Bot Arena · Play fair, learn, and have fun.</div>
+<script type="module">
+import { Chess } from 'https://esm.sh/chess.js@1.4.0';
+const $=id=>document.getElementById(id);
+const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+const bots={
+ oscar:{name:'Oscar Jr.',avatar:'🤖',level:'beginner',desc:'Beginner · cheeky and confident',line:'“That move looked suspicious. My turn!”'},
+ byte:{name:'Byte',avatar:'🦾',level:'beginner',desc:'Beginner · friendly robot',line:'“Beep boop. I believe in us. Mostly me.”'},
+ sir:{name:'Sir Blunders',avatar:'🎩',level:'beginner',desc:'Beginner · dramatically overconfident',line:'“A flawless plan! Probably!”'},
+ prof:{name:'Professor Check',avatar:'🧠',level:'intermediate',desc:'Intermediate · calm and strategic',line:'“Let us examine the position.”'}
+};
+let game=new Chess(),selected=null,legal=[],lastMove=null,custom=null,busy=false;
+function activeBot(){return custom||bots[$('bot').value]}
+function setBotCard(){const b=activeBot();$('botName').textContent=b.name;$('botDesc').textContent=b.desc||b.level+' · custom opponent';$('botLine').textContent=b.line||'“I have a plan. It might even work.”';document.querySelector('.avatar').textContent=b.avatar}
+function squareName(r,c){return 'abcdefgh'[c]+(8-r)}
+function render(){
+ const board=$('board');board.innerHTML='';const rows=game.board();
+ rows.forEach((row,r)=>row.forEach((piece,c)=>{
+  const sq=squareName(r,c),b=document.createElement('button');b.type='button';b.className='square '+((r+c)%2?'dark':'light');
+  if(selected===sq)b.classList.add('selected');
+  if(lastMove&&(lastMove.from===sq||lastMove.to===sq))b.classList.add('last');
+  const target=legal.find(m=>m.to===sq);if(target)b.classList.add(piece?'capture':'legal');
+  b.textContent=piece?glyph[piece.color+piece.type]:'';
+  b.setAttribute('aria-label',(piece?(piece.color==='w'?'White ':'Black ')+piece.type:'Empty')+' '+sq);
+  b.addEventListener('click',()=>tap(sq));board.appendChild(b);
+ }));
+ $('status').textContent=game.isCheckmate()?'Checkmate':game.isStalemate()?'Stalemate':game.isDraw()?'Draw':game.isCheck()?'Check!':game.turn()==='w'?'Your move':'Bot to move';
+ $('undo').disabled=game.history().length===0;$('botMove').disabled=game.isGameOver()||game.turn()!=='b'||busy;$('botMove2').disabled=$('botMove').disabled;
+ renderMoves();
+}
+function tap(sq){
+ if(game.isGameOver()||game.turn()!=='w'||busy)return;
+ const move=legal.find(m=>m.to===sq);
+ if(selected&&move){try{const piece=game.get(selected);const promotion=piece?.type==='p'&&(sq[1]==='8')?'q':undefined;const made=game.move({from:selected,to:sq,promotion});lastMove=made;selected=null;legal=[];render();}catch(e){selected=null;legal=[];render()}return}
+ const p=game.get(sq);if(p&&p.color==='w'){selected=sq;legal=game.moves({square:sq,verbose:true})}else{selected=null;legal=[]}render();
+}
+function renderMoves(){const h=game.history();if(!h.length){$('moves').textContent='No moves yet.';return}const box=$('moves');box.innerHTML='';for(let i=0;i<h.length;i+=2){const row=document.createElement('div');row.className='move-row';const n=document.createElement('span'),w=document.createElement('span'),b=document.createElement('span');n.textContent=(i/2+1)+'.';w.textContent=h[i]||'';b.textContent=h[i+1]||'';row.append(n,w,b);box.append(row)}box.scrollTop=box.scrollHeight}
+function scoreMove(m){const values={p:100,n:320,b:330,r:500,q:900,k:0};let score=(m.captured?values[m.captured]:0)+(m.promotion?values[m.promotion]-100:0);if(['d4','e4','d5','e5'].includes(m.to))score+=18;if(m.san.includes('+'))score+=35;if(m.san.includes('#'))score+=100000;return score}
+function botMove(){
+ if(game.turn()!=='b'||game.isGameOver()||busy)return;busy=true;render();
+ const b=activeBot();const moves=game.moves({verbose:true});let chosen;
+ if(b.level==='intermediate'){moves.sort((a,c)=>scoreMove(c)-scoreMove(a));const pool=moves.slice(0,Math.min(3,moves.length));chosen=pool[Math.floor(Math.random()*pool.length)]}
+ else chosen=moves[Math.floor(Math.random()*moves.length)];
+ if(chosen){const made=game.move({from:chosen.from,to:chosen.to,promotion:chosen.promotion||'q'});lastMove=made}
+ busy=false;selected=null;legal=[];render();
+}
+$('botMove').addEventListener('click',botMove);$('botMove2').addEventListener('click',botMove);
+$('undo').addEventListener('click',()=>{if(!game.history().length)return;game.undo();if(game.turn()==='b'&&game.history().length)game.undo();lastMove=null;selected=null;legal=[];render()});
+$('restart').addEventListener('click',()=>{game.reset();lastMove=null;selected=null;legal=[];render()});
+$('bot').addEventListener('change',()=>{custom=null;setBotCard()});
+$('createBot').addEventListener('click',()=>{
+ const name=$('customName').value.trim();if(!name){$('customNotice').textContent='Give your bot a name first.';return}
+ const style=$('customStyle').value;const lines={friendly:'“Good luck! Let’s have a great game.”',cheeky:'“Bold move. Let’s see how that works out.”',dramatic:'“The board trembles before my strategy!”',quiet:'“…”'};
+ custom={name,avatar:$('customAvatar').value,level:$('customLevel').value,desc:$('customLevel').value+' · custom personality',line:lines[style]};
+ try{localStorage.setItem('novaCoreCustomBot',JSON.stringify(custom))}catch(e){}
+ setBotCard();$('customNotice').textContent=name+' is ready to play.'; 
+});
+try{const saved=localStorage.getItem('novaCoreCustomBot');if(saved){const parsed=JSON.parse(saved);if(parsed&&typeof parsed.name==='string'&&parsed.name.trim())custom=parsed}}catch(e){custom=null}
+setBotCard();render();
+</script>
+</body></html>
