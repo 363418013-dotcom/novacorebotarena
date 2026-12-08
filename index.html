@@ -6,29 +6,36 @@
 <meta name="theme-color" content="#101827">
 <title>Nova Core Bot Arena</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151e31;--line:#293750;--cyan:#65e7ef;--gold:#f5c96a;--text:#edf4ff;--muted:#9aabc4}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#1b3150 0,transparent 38%),var(--bg);color:var(--text);font:16px system-ui,Segoe UI,sans-serif;min-height:100vh}
-header{padding:22px 16px;text-align:center;border-bottom:1px solid var(--line)}header small{color:var(--cyan);letter-spacing:.22em;font-weight:800}h1{margin:6px 0;font-size:clamp(1.7rem,5vw,2.8rem);letter-spacing:.04em}header p{margin:0;color:var(--muted)}
-main{max-width:1100px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:minmax(280px,620px) minmax(250px,1fr);gap:20px}
-.panel{background:linear-gradient(145deg,#18243a,#111a2b);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 14px 40px #0004}
-.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:5px solid #26364d;border-radius:8px;overflow:hidden}
-.square{border:0;display:grid;place-items:center;position:relative;cursor:pointer;padding:0;font-size:clamp(1.65rem,5vw,3.4rem);line-height:1}
-.light{background:#d9e3e8;color:#162336}.dark{background:#54728a;color:#f8fbff}
-.square.selected{box-shadow:inset 0 0 0 5px #65e7ef}.square.last{background-image:linear-gradient(#f4d46b66,#f4d46b66)}.square.legal:after{content:"";width:23%;height:23%;border-radius:50%;background:#12283a66;position:absolute}.square.capture:after{width:78%;height:78%;background:transparent;border:4px solid #e7bb5a;border-radius:50%}
-.square:focus-visible{outline:4px solid var(--cyan);outline-offset:-4px;z-index:2}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.status{color:var(--cyan);font-weight:700;min-height:1.5em}
-button,select,input{font:inherit}button,.control{border:1px solid #3b506d;background:#22334d;color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer}button:hover{border-color:var(--cyan)}button:disabled{opacity:.45;cursor:not-allowed}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.primary{background:#11616b;border-color:#2b9da6}.subhead{font-size:1.1rem;margin:0 0 12px}.muted{color:var(--muted)}label{display:block;font-size:.88rem;color:var(--muted);margin:10px 0 5px}select,input{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line);background:#0d1728;color:var(--text)}
-.moves{max-height:190px;overflow:auto;background:#0c1525;border:1px solid var(--line);border-radius:10px;padding:10px;font-variant-numeric:tabular-nums}.move-row{display:grid;grid-template-columns:34px 1fr 1fr;gap:8px;padding:3px 0}.bot-card{display:flex;align-items:center;gap:12px;padding:12px;background:#0e192a;border:1px solid var(--line);border-radius:12px;margin:10px 0}.avatar{width:42px;height:42px;border-radius:12px;background:#263b56;display:grid;place-items:center;font-size:1.5rem}.bot-card strong{display:block}.bot-card small{color:var(--muted)}
-details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.hint{font-size:.85rem;color:var(--muted);line-height:1.5}.footer{text-align:center;color:var(--muted);padding:0 16px 28px;font-size:.85rem}
-@media(max-width:760px){main{grid-template-columns:1fr;margin:14px auto}.panel{padding:12px}.board{border-width:3px}.side{display:grid;grid-template-columns:1fr;gap:14px}}
+:root{color-scheme:dark;--bg:#080d19;--line:#2b405e;--cyan:#71f0ee;--text:#f2f6ff;--muted:#9cacc5;--shadow:0 22px 65px #0007}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#24466a 0,transparent 48%),radial-gradient(circle at 90% 45%,#102a42 0,transparent 30%),var(--bg);color:var(--text);font:16px/1.5 Inter,ui-sans-serif,system-ui,sans-serif}
+header{position:relative;overflow:hidden;padding:34px 16px 30px;text-align:center;border-bottom:1px solid #29415e;background:linear-gradient(180deg,#101d31cc,#0b1424aa)}
+header:before{content:"";position:absolute;width:420px;height:2px;left:50%;bottom:0;transform:translateX(-50%);background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 24px var(--cyan)}
+header small{display:inline-block;color:var(--cyan);letter-spacing:.28em;font-weight:850;font-size:.72rem}h1{margin:7px 0 2px;font-size:clamp(2.1rem,6vw,3.5rem);line-height:1.08;letter-spacing:.09em;font-weight:950;text-shadow:0 0 28px #58dce655}header p{margin:9px 0 0;color:#b7c9df}
+main{max-width:1220px;margin:30px auto;padding:0 20px;display:grid;grid-template-columns:minmax(300px,1.25fr) minmax(270px,.75fr);gap:22px;align-items:start}
+.panel{background:linear-gradient(145deg,#1a2a42ef,#101a2bea);border:1px solid #304662;border-radius:20px;padding:19px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.panel:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#8ce9ef66,transparent);pointer-events:none}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:8px solid #263b55;border-radius:14px;overflow:hidden;box-shadow:0 12px 34px #0008,0 0 0 1px #8cb9d333;background:#263b55}
+.square{border:0;display:grid;place-items:center;position:relative;cursor:pointer;padding:0;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:clamp(1.8rem,5.4vw,4rem);line-height:1;transition:filter .12s,transform .12s}
+.light{background:#e5edf2;color:#15243a}.dark{background:#66849c;color:#f8fbff}.square:hover{filter:brightness(1.09);z-index:1}.square.selected{box-shadow:inset 0 0 0 5px #61f1e9;filter:brightness(1.12)}.square.last{background-image:linear-gradient(#f6d77b77,#f6d77b77)}
+.square.legal:after{content:"";width:22%;height:22%;border-radius:50%;background:#132b3c70;position:absolute}.square.capture:after{content:"";width:78%;height:78%;background:transparent;border:5px solid #f1c768;border-radius:50%;position:absolute}.square:focus-visible{outline:4px solid var(--cyan);outline-offset:-4px;z-index:2}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px;padding:0 2px}.topline strong{font-size:.92rem;letter-spacing:.04em;color:#d8e8f8}.status{color:var(--cyan);font-weight:800;min-height:1.5em;font-size:.9rem;text-align:right}
+button,select,input{font:inherit}button,.control{border:1px solid #3b5575;background:linear-gradient(180deg,#2a4160,#1c304b);color:var(--text);border-radius:11px;padding:10px 14px;cursor:pointer;transition:transform .15s,border-color .15s,filter .15s,box-shadow .15s}button:hover{border-color:var(--cyan);filter:brightness(1.12);box-shadow:0 0 0 2px #71f0ee18}button:active{transform:translateY(1px)}button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.primary{background:linear-gradient(135deg,#137f86,#145b78);border-color:#48c9ca;box-shadow:0 5px 18px #0c9ca333}
+.subhead{font-size:1.06rem;letter-spacing:.02em;margin:0 0 13px;color:#e9f4ff}label{display:block;font-size:.82rem;color:#b5c6dc;margin:12px 0 6px;font-weight:700;letter-spacing:.02em}
+select,input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #344b68;background:#0b1525;color:var(--text);outline:none}select:focus,input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #71f0ee20}
+.moves{max-height:220px;overflow:auto;background:#0a1423;border:1px solid #2d425e;border-radius:12px;padding:12px;font-variant-numeric:tabular-nums;scrollbar-color:#496583 #0a1423}.move-row{display:grid;grid-template-columns:38px 1fr 1fr;gap:8px;padding:5px 4px;border-bottom:1px solid #ffffff0c}.move-row:last-child{border-bottom:0}.move-row span:first-child{color:#8da4c0}
+.bot-card{display:flex;align-items:center;gap:14px;padding:14px;background:linear-gradient(120deg,#0c1a2d,#152943);border:1px solid #35516f;border-radius:14px;margin:12px 0}.avatar{width:52px;height:52px;flex:0 0 52px;border-radius:15px;background:linear-gradient(135deg,#315b78,#1a3651);border:1px solid #5d8eaa;display:grid;place-items:center;font-size:1.8rem;box-shadow:inset 0 1px #ffffff30}.bot-card strong{display:block;font-size:1rem}.bot-card small{display:block;color:var(--muted);margin-top:2px}
+.hint{font-size:.84rem;color:#9eafc7;line-height:1.6;margin:12px 2px 2px}.footer{text-align:center;color:#8195b0;padding:4px 16px 30px;font-size:.82rem;letter-spacing:.03em}.side{display:grid;gap:17px}
+@media(max-width:820px){main{grid-template-columns:1fr;max-width:700px;margin:18px auto}.side{grid-template-columns:1fr 1fr}.side .panel:last-child{grid-column:1/-1}}
+@media(max-width:560px){header{padding:26px 14px 22px}main{padding:0 11px;gap:13px}.panel{padding:13px;border-radius:15px}.board{border-width:5px;border-radius:10px}.square{font-size:clamp(1.55rem,9vw,3rem)}.side{grid-template-columns:1fr}.side .panel:last-child{grid-column:auto}.topline{align-items:flex-start;flex-direction:column;gap:3px}.status{text-align:left}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header><small>NOVA CORE STUDIOS PRESENTS</small><h1>BOT ARENA</h1><p>Pick a rival. Make your move. Own the board.</p></header>
+<header><small>NOVA CORE STUDIOS PRESENTS</small><h1>BOT ARENA</h1><p>Choose your challenger. Make your move. Rule the board.</p></header>
 <main>
 <section class="panel">
- <div class="topline"><strong>White to move</strong><span class="status" id="status" aria-live="polite">Loading chess rules…</span></div>
+ <div class="topline"><strong>YOUR MATCH · WHITE</strong><span class="status" id="status" aria-live="polite">Loading chess rules…</span></div>
  <div class="board" id="board" role="group" aria-label="Chess board"></div>
  <div class="actions"><button class="primary" id="botMove">Bot's move</button><button id="undo">Undo turn</button><button id="restart">New game</button></div>
  <p class="hint">You play White. Tap a piece, then tap a highlighted square. The game only accepts legal chess moves.</p>
